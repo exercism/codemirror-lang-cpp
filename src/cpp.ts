@@ -4,7 +4,7 @@ import {flatIndent, continuedIndent, delimitedIndent, indentNodeProp,
         LRLanguage, LanguageSupport} from "@codemirror/language"
 
 /// A language provider based on the [Lezer C++
-/// parser](https://github.com/lezer-parser/cpp), extended with
+/// parser](https://code.haverbeke.berlin/lezer/cpp), extended with
 /// highlighting and indentation information.
 export const cppLanguage = LRLanguage.define({
   name: "cpp",
