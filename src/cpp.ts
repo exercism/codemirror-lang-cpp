@@ -1,4 +1,4 @@
-import {parser} from "@lezer/cpp"
+import {parser} from "@exercism/lezer-cpp"
 import {flatIndent, continuedIndent, delimitedIndent, indentNodeProp,
         foldNodeProp, foldInside,
         LRLanguage, LanguageSupport} from "@codemirror/language"
@@ -10,7 +10,7 @@ import {localCompletionSource, generalSource, stdCompletionSource, headerComplet
 export {cppSnippets, cSnippets} from "./snippets"
 export {localCompletionSource} from "./complete"
 
-/// A language provider based on the [Lezer C++
+/// A language provider based on Exercism's fork of the [Lezer C++
 /// parser](https://code.haverbeke.berlin/lezer/cpp), extended with
 /// highlighting and indentation information.
 export const cppLanguage = LRLanguage.define({

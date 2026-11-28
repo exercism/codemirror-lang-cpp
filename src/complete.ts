@@ -119,7 +119,9 @@ const gatherCompletions: {
   ParameterDeclaration: declaredNames("variable"),
   OptionalParameterDeclaration: declaredNames("variable"),
   TypeDefinition: declaredNames("type"),
-  FunctionDefinition: declaredNames("function"),
+  // The parser reads `int x{};` in a class body as a function with an
+  // empty body, so the name is a function only if it has parameters.
+  FunctionDefinition: declaredNames("variable"),
   StructSpecifier: typeName("class"),
   ClassSpecifier: typeName("class"),
   UnionSpecifier: typeName("class"),

@@ -97,6 +97,7 @@ describe("C++ completion", () => {
     ist(has(doc, "count_"))
     ist(has(doc, "next"))
     ist(!has("class Counter { int count_; };\nint f() { co| }", "count_"))
+    ist(has("struct Sensor {\n  int activity{};\n  int read() { return act| }\n};", "activity"))
   })
 
   it("completes names declared in a namespace", () => {
