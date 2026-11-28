@@ -134,3 +134,110 @@ export const cHeaders: readonly Completion[] = words(cHeaderNames, "namespace")
 
 /// Header names offered inside `#include <...>` in C++.
 export const cppHeaders: readonly Completion[] = words(cppHeaderNames, "namespace")
+
+// Objective-C adds these to C's keywords and types.
+const objcKeywordNames = `self super in typeof nullable nonnull __block __weak __strong
+  __kindof __unsafe_unretained`
+const objcTypeNames = `id instancetype BOOL SEL Class IMP NSInteger NSUInteger CGFloat
+  NSRange NSComparisonResult NSTimeInterval unichar`
+const objcConstantNames = `nil Nil YES NO NSNotFound NSOrderedAscending NSOrderedSame
+  NSOrderedDescending`
+
+/// Keywords, types and constants for Objective-C, including C's.
+export const objcKeywords: readonly Completion[] = [
+  ...cKeywords,
+  ...words(objcKeywordNames, "keyword"),
+  ...words(objcTypeNames, "type"),
+  ...words(objcConstantNames, "constant")
+]
+
+// The Foundation classes and functions that Exercism solutions use most.
+const foundationClasses = `
+  NSObject NSString NSMutableString NSArray NSMutableArray NSDictionary
+  NSMutableDictionary NSSet NSMutableSet NSCountedSet NSOrderedSet NSNumber NSValue
+  NSNull NSData NSDate NSDateComponents NSDateFormatter NSCalendar NSTimeZone
+  NSLocale NSCharacterSet NSMutableCharacterSet NSScanner NSRegularExpression
+  NSTextCheckingResult NSPredicate NSSortDescriptor NSIndexSet NSMutableIndexSet
+  NSError NSException NSEnumerator NSNumberFormatter NSDecimalNumber
+  NSAttributedString NSProcessInfo NSBundle NSFileManager NSURL NSUUID`
+const foundationFunctions = `
+  NSLog NSMakeRange NSMaxRange NSLocationInRange NSStringFromClass
+  NSStringFromSelector NSSelectorFromString NSClassFromString NSStringFromRange
+  NSEqualRanges NSUnionRange NSIntersectionRange`
+const foundationConstants = `
+  NSIntegerMax NSIntegerMin NSUIntegerMax NSCaseInsensitiveSearch NSLiteralSearch
+  NSBackwardsSearch NSAnchoredSearch NSNumericSearch NSUTF8StringEncoding
+  NSRegularExpressionCaseInsensitive NSCalendarUnitYear NSCalendarUnitMonth
+  NSCalendarUnitDay NSCalendarUnitWeekday NSCalendarUnitHour NSCalendarUnitMinute
+  NSCalendarUnitSecond NSCalendarIdentifierGregorian`
+
+/// The common classes, functions and constants of Foundation.
+export const foundationNames: readonly Completion[] = [
+  ...words(foundationClasses, "class"),
+  ...words(foundationFunctions, "function"),
+  ...words(foundationConstants, "constant")
+]
+
+// The Foundation methods that Exercism solutions send most. A selector
+// with arguments keeps its colons, and completing it inserts the first
+// part with its colon.
+const foundationSelectorNames = `
+  alloc init new copy mutableCopy description class isKindOfClass: isMemberOfClass:
+  respondsToSelector: isEqual: hash
+  length characterAtIndex: substringFromIndex: substringToIndex: substringWithRange:
+  stringByAppendingString: stringByAppendingFormat: stringWithFormat: stringWithString:
+  initWithFormat: initWithString: stringByReplacingOccurrencesOfString:withString:
+  stringByTrimmingCharactersInSet: componentsSeparatedByString:
+  componentsSeparatedByCharactersInSet: componentsJoinedByString: rangeOfString:
+  rangeOfCharacterFromSet: hasPrefix: hasSuffix: containsString: isEqualToString:
+  compare: caseInsensitiveCompare: uppercaseString lowercaseString capitalizedString
+  intValue integerValue doubleValue floatValue boolValue longLongValue
+  unsignedIntegerValue stringValue appendString: appendFormat: insertString:atIndex:
+  deleteCharactersInRange: reverseObjectEnumerator
+  count objectAtIndex: firstObject lastObject containsObject: indexOfObject:
+  arrayWithObjects: arrayWithArray: arrayWithCapacity: array addObject:
+  addObjectsFromArray: insertObject:atIndex: removeObject: removeObjectAtIndex:
+  removeLastObject removeAllObjects replaceObjectAtIndex:withObject:
+  exchangeObjectAtIndex:withObjectAtIndex: sortedArrayUsingSelector:
+  sortedArrayUsingComparator: sortUsingComparator: sortUsingSelector:
+  filteredArrayUsingPredicate: enumerateObjectsUsingBlock: arrayByAddingObject:
+  subarrayWithRange: valueForKey: valueForKeyPath:
+  objectForKey: setObject:forKey: removeObjectForKey: allKeys allValues
+  dictionaryWithObjects:forKeys: dictionaryWithDictionary: dictionary
+  enumerateKeysAndObjectsUsingBlock: keysSortedByValueUsingSelector:
+  setWithArray: setWithObjects: set member: unionSet: intersectSet: minusSet:
+  countForObject: allObjects
+  numberWithInt: numberWithInteger: numberWithDouble: numberWithBool:
+  numberWithUnsignedInteger: numberWithLongLong:
+  characterIsMember: letterCharacterSet decimalDigitCharacterSet
+  whitespaceCharacterSet whitespaceAndNewlineCharacterSet punctuationCharacterSet
+  alphanumericCharacterSet uppercaseLetterCharacterSet lowercaseLetterCharacterSet
+  characterSetWithCharactersInString: invertedSet
+  regularExpressionWithPattern:options:error: matchesInString:options:range:
+  numberOfMatchesInString:options:range: firstMatchInString:options:range:
+  stringByReplacingMatchesInString:options:range:withTemplate:
+  predicateWithFormat: predicateWithBlock: currentCalendar components:fromDate:
+  dateFromComponents: dateByAddingTimeInterval: dateWithTimeInterval:sinceDate:
+  timeIntervalSinceDate: dateFromString: stringFromDate: setDateFormat:
+  raise:format: exceptionWithName:reason:userInfo:`
+
+/// Common Foundation selectors, offered after the receiver of a message.
+export const foundationSelectors: readonly Completion[] = words(foundationSelectorNames, "method")
+
+// The `@` directives and literals.
+const objcDirectiveNames = `
+  @interface @implementation @end @protocol @class @property @synthesize @dynamic
+  @optional @required @private @protected @public @package @import @selector
+  @encode @try @catch @finally @throw @autoreleasepool @synchronized @YES @NO`
+
+/// The Objective-C `@` directives.
+export const objcDirectives: readonly Completion[] = words(objcDirectiveNames, "keyword")
+
+const objcHeaderNames = `Foundation/Foundation.h`
+
+/// Header names offered inside `#import <...>` and `#include <...>` in
+/// Objective-C.
+export const objcHeaders: readonly Completion[] = [
+  ...words(objcHeaderNames, "namespace"),
+  ...cHeaders
+]

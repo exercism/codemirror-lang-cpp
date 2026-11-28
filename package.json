@@ -1,7 +1,7 @@
 {
   "name": "@exercism/codemirror-lang-cpp",
   "version": "6.0.3",
-  "description": "C and C++ language support for the CodeMirror code editor, with autocompletion",
+  "description": "C, C++ and Objective-C language support for the CodeMirror code editor, with autocompletion",
   "scripts": {
     "test": "cm-runtests",
     "prepare": "cm-buildhelper src/cpp.ts"

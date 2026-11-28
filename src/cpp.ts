@@ -3,12 +3,14 @@ import {flatIndent, continuedIndent, delimitedIndent, indentNodeProp,
         foldNodeProp, foldInside,
         LRLanguage, LanguageSupport} from "@codemirror/language"
 import {completeFromList} from "@codemirror/autocomplete"
-import {cppSnippets, cSnippets} from "./snippets"
-import {cKeywords, cppKeywords, cLibrary, cppGlobalTypes, stdNames, cHeaders, cppHeaders} from "./names"
-import {localCompletionSource, generalSource, stdCompletionSource, headerCompletionSource} from "./complete"
+import {cppSnippets, cSnippets, objcSnippets, objcDirectiveSnippets} from "./snippets"
+import {cKeywords, cppKeywords, cLibrary, cppGlobalTypes, stdNames, cHeaders, cppHeaders,
+        objcKeywords, foundationNames, foundationSelectors, objcDirectives, objcHeaders} from "./names"
+import {localCompletionSource, generalSource, stdCompletionSource, headerCompletionSource,
+        selectorCompletionSource, directiveCompletionSource, notAfterAt} from "./complete"
 
-export {cppSnippets, cSnippets} from "./snippets"
-export {localCompletionSource} from "./complete"
+export {cppSnippets, cSnippets, objcSnippets} from "./snippets"
+export {localCompletionSource, selectorCompletionSource} from "./complete"
 
 /// A language provider based on Exercism's fork of the [Lezer C++
 /// parser](https://code.haverbeke.berlin/lezer/cpp), extended with
@@ -24,10 +26,21 @@ export const cppLanguage = LRLanguage.define({
         CaseStatement: context => context.baseIndent + context.unit,
         BlockComment: () => null,
         CompoundStatement: delimitedIndent({closing: "}"}),
-        Statement: continuedIndent({except: /^{/})
+        Statement: continuedIndent({except: /^{/}),
+        "MessageExpression ArrayLiteral": delimitedIndent({closing: "]"}),
+        DictionaryLiteral: delimitedIndent({closing: "}"})
       }),
       foldNodeProp.add({
         "DeclarationList CompoundStatement EnumeratorList FieldDeclarationList InitializerList": foldInside,
+        "ArrayLiteral DictionaryLiteral": foldInside,
+        // An Objective-C class or protocol folds from the end of its
+        // first line to its `@end`.
+        "ClassInterface ClassImplementation ProtocolDeclaration"(tree, state) {
+          let end = tree.lastChild
+          if (!end || end.name != "@end") return null
+          let from = state.doc.lineAt(tree.from).to
+          return from < end.from ? {from, to: end.from} : null
+        },
         BlockComment(tree) { return {from: tree.from + 2, to: tree.to - 2} }
       })
     ]
@@ -63,5 +76,26 @@ export function c() {
     }),
     cppLanguage.data.of({autocomplete: headerCompletionSource(cHeaders)}),
     cppLanguage.data.of({autocomplete: localCompletionSource})
+  ])
+}
+
+/// A language provider for Objective-C, using the parser's `objc`
+/// dialect.
+export const objcLanguage = cppLanguage.configure({dialect: "objc"}, "objc")
+
+/// Language support for Objective-C. Includes C's keywords and
+/// library, the Objective-C keywords, types and `@` directives, the
+/// common Foundation classes, functions and methods,
+/// [snippets](#lang-cpp.objcSnippets), and local names.
+export function objc() {
+  return new LanguageSupport(objcLanguage, [
+    objcLanguage.data.of({
+      autocomplete: notAfterAt(generalSource(completeFromList(
+        objcSnippets.concat(objcKeywords, cLibrary, foundationNames))))
+    }),
+    objcLanguage.data.of({autocomplete: directiveCompletionSource(objcDirectiveSnippets.concat(objcDirectives))}),
+    objcLanguage.data.of({autocomplete: selectorCompletionSource(foundationSelectors)}),
+    objcLanguage.data.of({autocomplete: headerCompletionSource(objcHeaders)}),
+    objcLanguage.data.of({autocomplete: localCompletionSource})
   ])
 }

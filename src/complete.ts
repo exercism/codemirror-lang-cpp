@@ -14,7 +14,8 @@ const cache = new NodeWeakMap<readonly Local[]>()
 const ScopeNodes = new Set([
   "Program", "CompoundStatement", "FunctionDefinition", "LambdaExpression",
   "ForStatement", "ForRangeLoop", "IfStatement", "SwitchStatement", "WhileStatement",
-  "CatchClause", "FieldDeclarationList"
+  "CatchClause", "FieldDeclarationList",
+  "MethodDefinition", "BlockExpression", "ForInStatement"
 ])
 
 // Inside these, a name is visible only after its declaration. Names at
@@ -22,15 +23,21 @@ const ScopeNodes = new Set([
 // a function can be declared in a header or defined lower down.
 const OrderedScopes = new Set([
   "CompoundStatement", "FunctionDefinition", "LambdaExpression", "ForStatement",
-  "ForRangeLoop", "IfStatement", "SwitchStatement", "WhileStatement", "CatchClause"
+  "ForRangeLoop", "IfStatement", "SwitchStatement", "WhileStatement", "CatchClause",
+  "MethodDefinition", "BlockExpression", "ForInStatement"
 ])
 
 // A namespace body is a CompoundStatement, but its names stay visible
 // in the rest of the file, as they do in most Exercism solutions,
-// which put everything in one namespace.
+// which put everything in one namespace. The instance variables of an
+// Objective-C class are visible in all of its methods, which may be in
+// another part of the file.
 function isScope(node: SyntaxNodeRef) {
   if (!ScopeNodes.has(node.name)) return false
-  return !(node.name == "CompoundStatement" && node.node.parent?.name == "NamespaceDefinition")
+  let parent = node.node.parent?.name
+  if (node.name == "CompoundStatement" && parent == "NamespaceDefinition") return false
+  if (node.name == "FieldDeclarationList" && (parent == "ClassInterface" || parent == "ClassImplementation")) return false
+  return true
 }
 
 const Declarators = new Set([
@@ -40,7 +47,9 @@ const Declarators = new Set([
 const NameNodes = new Set(["Identifier", "FieldIdentifier", "TypeIdentifier"])
 const TypeSpecifiers = new Set(["StructSpecifier", "ClassSpecifier", "UnionSpecifier", "EnumSpecifier"])
 
-type Def = (node: SyntaxNode, type: string) => void
+// `prefix` goes before the name, as in `_name` for a property's instance
+// variable.
+type Def = (node: SyntaxNode, type: string, prefix?: string) => void
 
 // Find the names declared by a declarator such as `*p`, `arr[3]` or
 // `f(int x)`. Only the first named child of each declarator holds the
@@ -86,7 +95,9 @@ function declaredNames(type: string) {
 
 function typeName(type: string) {
   return (node: SyntaxNodeRef, def: Def) => {
-    let name = node.node.getChild("TypeIdentifier")
+    // In `NS_ENUM(NSInteger, Kind)`, the second type is the new one.
+    let name = node.node.getChild("NS_ENUM") ? node.node.getChildren("TypeIdentifier").pop()
+      : node.node.getChild("TypeIdentifier")
     if (name) def(name, type)
     // Enumerators of a plain `enum` are visible next to the enum. Those
     // of `enum class` are not.
@@ -148,6 +159,41 @@ const gatherCompletions: {
     if (name) def(name, "namespace")
     return false
   },
+  // Objective-C. A class name and its instance variables and properties
+  // are visible in the whole file. A method's parameters are visible in
+  // its body, but those of a method declaration are not visible at all.
+  ClassInterface: (node, def) => {
+    let name = node.node.getChild("TypeIdentifier")
+    if (name) def(name, "class")
+    return false
+  },
+  ClassImplementation: (node, def) => {
+    let name = node.node.getChild("TypeIdentifier")
+    if (name) def(name, "class")
+    return false
+  },
+  ProtocolDeclaration: (node, def) => {
+    for (let name of node.node.getChildren("TypeIdentifier")) def(name, "interface")
+    return true
+  },
+  ClassDeclaration: (node, def) => {
+    for (let name of node.node.getChildren("TypeIdentifier")) def(name, "class")
+    return true
+  },
+  // `@property NSString *name;` gives `name` and its instance variable `_name`.
+  PropertyDeclaration: (node, def) => {
+    declaredNames("property")(node, (name, type) => {
+      def(name, type)
+      def(name, "variable", "_")
+    })
+    return true
+  },
+  MethodDeclaration: () => true,
+  KeywordDeclarator: (node, def) => {
+    let name = node.node.getChild("Identifier")
+    if (name) def(name, "variable")
+    return true
+  },
   PreprocDirective: (node, def) => {
     let first = node.node.firstChild
     if (first?.name == "#define") {
@@ -164,11 +210,11 @@ function getScope(doc: Text, node: SyntaxNode): readonly Local[] {
   if (cached) return cached
 
   let completions: Local[] = [], top = true
-  function def(node: SyntaxNode, type: string) {
-    let name = doc.sliceString(node.from, node.to)
+  function def(node: SyntaxNode, type: string, prefix = "") {
+    let name = prefix + doc.sliceString(node.from, node.to)
     completions.push({option: {label: name, type}, at: node.from})
   }
-  if (node.name == "ForRangeLoop") rangeLoopNames(node, def)
+  if (node.name == "ForRangeLoop" || node.name == "ForInStatement") rangeLoopNames(node, def)
   node.cursor(IterMode.IncludeAnonymous).iterate(node => {
     if (top) {
       top = false
@@ -187,12 +233,13 @@ function getScope(doc: Text, node: SyntaxNode): readonly Local[] {
 
 const Identifier = /^[\w$\xa1-￿][\w$\d\xa1-￿]*$/
 
-/// Nodes inside which no completion is offered: strings, comments and
-/// the names after `.` and `->`.
+/// Nodes inside which no completion is offered: strings, comments,
+/// the names after `.` and `->`, and Objective-C selectors, which
+/// have their own source.
 export const dontComplete = [
   "String", "RawString", "CharLiteral", "SystemLibString",
   "LineComment", "BlockComment", "FieldIdentifier", "StatementIdentifier",
-  ".", "->", "::"
+  "SelectorName", "CategoryName", ".", "->", "::"
 ]
 
 /// Completion source that looks up the names declared in the file
@@ -223,7 +270,7 @@ export const localCompletionSource: CompletionSource = context => {
 
 function includeBefore(context: CompletionContext) {
   let line = context.state.doc.lineAt(context.pos)
-  return /^\s*#\s*include\s*[<"]([\w./]*)$/.exec(line.text.slice(0, context.pos - line.from))
+  return /^\s*#\s*(?:include|import)\s*[<"]([\w./]*)$/.exec(line.text.slice(0, context.pos - line.from))
 }
 
 function inInclude(context: CompletionContext) {
@@ -282,4 +329,78 @@ export function headerCompletionSource(headers: readonly Completion[]): Completi
     if (!m || !/<[\w./]*$/.test(m[0])) return null
     return {from: context.pos - m[1].length, options: headers, validFor: /^[\w./]*$/}
   }
+}
+
+// Method heads declare selectors, so they get no selector completion.
+const MethodHeads = new Set(["MethodDeclaration", "MethodDefinition", "PropertyAttribute"])
+
+// The selector of a method declared in the file, such as `initWithA:b:`.
+function selectorOf(doc: Text, method: SyntaxNode) {
+  let parts = method.getChildren("KeywordDeclarator")
+  if (!parts.length) {
+    let name = method.getChild("SelectorName")
+    return name ? doc.sliceString(name.from, name.to) : null
+  }
+  return parts.map(p => {
+    let name = p.getChild("SelectorName")
+    return (name ? doc.sliceString(name.from, name.to) : "") + ":"
+  }).join("")
+}
+
+function fileSelectors(doc: Text, tree: SyntaxNode): Completion[] {
+  let found: Completion[] = []
+  tree.cursor().iterate(node => {
+    if (node.name == "MethodDeclaration" || node.name == "MethodDefinition") {
+      let label = selectorOf(doc, node.node)
+      if (label) found.push({label, type: "method"})
+      return false
+    }
+  })
+  return found
+}
+
+// Completing `setObject:forKey:` inserts `setObject:`, so that the
+// first argument comes next.
+function firstPart(option: Completion): Completion {
+  let colon = option.label.indexOf(":")
+  return colon < 0 || colon == option.label.length - 1 ? option : {...option, apply: option.label.slice(0, colon + 1)}
+}
+
+/// Completion source for Objective-C selectors. Where a message names
+/// its method, as in `[list add|`, it offers the given selectors and
+/// the selectors of the methods declared in the file.
+export function selectorCompletionSource(selectors: readonly Completion[]): CompletionSource {
+  return context => {
+    let tree = syntaxTree(context.state)
+    let inner = tree.resolveInner(context.pos, -1)
+    if (inner.name != "SelectorName") return null
+    for (let pos: SyntaxNode | null = inner.parent; pos; pos = pos.parent)
+      if (MethodHeads.has(pos.name) || pos.name == "SelectorExpression") return null
+    let seen = new Set<string>(), options: Completion[] = []
+    for (let option of fileSelectors(context.state.doc, tree.topNode).concat(selectors)) {
+      if (seen.has(option.label)) continue
+      seen.add(option.label)
+      options.push(firstPart(option))
+    }
+    return {from: inner.from, options, validFor: /^\w*$/}
+  }
+}
+
+/// Completion source for the Objective-C `@` directives, offered when
+/// the word being typed starts with `@`.
+export function directiveCompletionSource(options: readonly Completion[]): CompletionSource {
+  return context => {
+    let word = context.matchBefore(/@\w*/)
+    if (!word) return null
+    let inner = syntaxTree(context.state).resolveInner(context.pos, -1)
+    for (let pos: SyntaxNode | null = inner; pos; pos = pos.parent)
+      if (pos.name == "String" || pos.name == "LineComment" || pos.name == "BlockComment") return null
+    return {from: word.from, options, validFor: /^@\w*$/}
+  }
+}
+
+/// Wrap a completion source so that it offers nothing when the word
+/// being typed starts with `@`, where only directives make sense.
+export function notAfterAt(source: CompletionSource): CompletionSource {
+  return context => context.matchBefore(/@\w*/) ? null : source(context)
 }

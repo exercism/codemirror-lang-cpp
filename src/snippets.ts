@@ -133,3 +133,98 @@ export const cppSnippets: readonly Completion[] = sharedSnippets.concat([
     type: "keyword"
   })
 ])
+
+/// Snippets for Objective-C. They cover C's constructs and the
+/// Objective-C class, method, loop and literal forms.
+export const objcSnippets: readonly Completion[] = sharedSnippets.filter(s => !/^#(include|ifndef)/.test(s.label)).concat([
+  snip("#import <${Foundation/Foundation.h}>", {
+    label: "#import",
+    detail: "system header",
+    type: "keyword"
+  }),
+  snip("#import \"${header}\"", {
+    label: "#import",
+    detail: "local header",
+    type: "keyword"
+  }),
+  snip("for (${id} ${item} in ${collection}) {\n\t${}\n}", {
+    label: "for",
+    detail: "in loop",
+    type: "keyword"
+  }),
+  snip("- (${void})${name} {\n\t${}\n}", {
+    label: "method",
+    detail: "instance method",
+    type: "keyword"
+  }),
+  snip("+ (${void})${name} {\n\t${}\n}", {
+    label: "method",
+    detail: "class method",
+    type: "keyword"
+  }),
+  snip("- (instancetype)init {\n\tself = [super init];\n\tif (self) {\n\t\t${}\n\t}\n\treturn self;\n}", {
+    label: "init",
+    detail: "initializer",
+    type: "keyword"
+  }),
+  snip("typedef NS_ENUM(NSInteger, ${Name}) {\n\t${}\n};", {
+    label: "NS_ENUM",
+    detail: "enum",
+    type: "keyword"
+  }),
+  snip("^(${params}) {\n\t${}\n}", {
+    label: "block",
+    detail: "expression",
+    type: "keyword"
+  })
+])
+
+/// Snippets for the Objective-C `@` directives. They are offered when
+/// the word being typed starts with `@`.
+export const objcDirectiveSnippets: readonly Completion[] = [
+  snip("@interface ${Name} : ${NSObject}\n\n${}\n\n@end", {
+    label: "@interface",
+    detail: "declaration",
+    type: "keyword"
+  }),
+  snip("@implementation ${Name}\n\n${}\n\n@end", {
+    label: "@implementation",
+    detail: "definition",
+    type: "keyword"
+  }),
+  snip("@protocol ${Name} <NSObject>\n\n${}\n\n@end", {
+    label: "@protocol",
+    detail: "declaration",
+    type: "keyword"
+  }),
+  snip("@property (nonatomic, ${strong}) ${NSString} *${name};", {
+    label: "@property",
+    detail: "declaration",
+    type: "keyword"
+  }),
+  snip("@try {\n\t${}\n} @catch (NSException *${exception}) {\n\t${}\n}", {
+    label: "@try",
+    detail: "/ @catch block",
+    type: "keyword"
+  }),
+  snip("@autoreleasepool {\n\t${}\n}", {
+    label: "@autoreleasepool",
+    detail: "block",
+    type: "keyword"
+  }),
+  snip("@selector(${name})", {
+    label: "@selector",
+    detail: "expression",
+    type: "keyword"
+  }),
+  snip("@[${}]", {
+    label: "@[",
+    detail: "array literal",
+    type: "keyword"
+  }),
+  snip("@{${key}: ${value}}", {
+    label: "@{",
+    detail: "dictionary literal",
+    type: "keyword"
+  })
+]

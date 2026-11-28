@@ -4,7 +4,7 @@
 
 This is Exercism's fork of
 [@codemirror/lang-cpp](https://code.haverbeke.berlin/codemirror/lang-cpp).
-It powers the C and C++ editors on [exercism.org](https://exercism.org).
+It powers the C, C++ and Objective-C editors on [exercism.org](https://exercism.org).
 Our changes live on the `exercism` branch. The `main` branch follows upstream.
 
 The fork adds autocomplete to the upstream package. Use `cpp()` for C++
@@ -31,6 +31,30 @@ the names they offer.
   fields (inside the class), namespaces, macros, parameters, and local,
   loop and catch variables. A local variable is offered only after its
   declaration.
+
+`objc()` gives Objective-C support. It uses the parser's `objc`
+dialect, which adds classes, protocols, methods, properties, message
+sends, `@` literals and blocks to C.
+
+- It offers C's keywords and library, Objective-C's keywords and types
+  (`self`, `nil`, `YES`, `id`, `instancetype`, `BOOL`, `NSInteger` and
+  others), and the common Foundation classes, functions and constants.
+- When the word starts with `@`, it offers the `@` directives, with
+  snippets for `@interface`, `@implementation`, `@protocol`,
+  `@property`, `@try`/`@catch`, `@autoreleasepool`, `@selector` and the
+  array and dictionary literals.
+- Its other snippets cover C's constructs, `#import`, `for ... in`,
+  instance and class methods, `init`, `NS_ENUM` and blocks.
+- Where a message names its method, as in `[list add|`, it offers the
+  common Foundation selectors and the selectors of the methods declared
+  in the file. Completing `setObject:forKey:` inserts `setObject:`.
+- It offers the names declared in the file where they are in scope:
+  classes, protocols, `NS_ENUM` types and their values, properties and
+  their `_name` instance variables, instance variables, C functions and
+  variables, and the parameters of methods, blocks and functions, and
+  `for ... in` loop variables.
+- Inside `#import <...>`, it offers `Foundation/Foundation.h` and the C
+  headers.
 
 Completion stays quiet in strings and comments, and after `.`, `->`
 or `::` (apart from `std::`).
@@ -86,12 +110,25 @@ local name completion.</p>
 <dd><p>Language support for C. It uses the C++ parser, which also parses
 C, and completes C's keywords, standard library and snippets along with local names.</p>
 </dd>
+<dt id="user-content-objc">
+  <code><strong><a href="#user-content-objc">objc</a></strong>() → <a href="https://codemirror.net/docs/ref#language.LanguageSupport">LanguageSupport</a></code></dt>
+
+<dd><p>Language support for Objective-C. Includes C's keywords and
+library, the Objective-C keywords, types and <code>@</code> directives, the
+common Foundation classes, functions and methods, snippets, and local names.</p>
+</dd>
 <dt id="user-content-cpplanguage">
   <code><strong><a href="#user-content-cpplanguage">cppLanguage</a></strong>: <a href="https://codemirror.net/docs/ref#language.LRLanguage">LRLanguage</a></code></dt>
 
 <dd><p>A language provider based on the <a href="https://code.haverbeke.berlin/lezer/cpp">Lezer C++
 parser</a>, extended with
 highlighting and indentation information.</p>
+</dd>
+<dt id="user-content-objclanguage">
+  <code><strong><a href="#user-content-objclanguage">objcLanguage</a></strong>: <a href="https://codemirror.net/docs/ref#language.LRLanguage">LRLanguage</a></code></dt>
+
+<dd><p>A language provider for Objective-C, using the parser's <code>objc</code>
+dialect.</p>
 </dd>
 <dt id="user-content-cppsnippets">
   <code><strong><a href="#user-content-cppsnippets">cppSnippets</a></strong>: readonly <a href="https://codemirror.net/docs/ref#autocomplete.Completion">Completion</a>[]</code></dt>
