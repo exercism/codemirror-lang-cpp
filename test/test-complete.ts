@@ -1,4 +1,5 @@
 import {EditorState} from "@codemirror/state"
+import {ensureSyntaxTree} from "@codemirror/language"
 import {CompletionContext, CompletionResult, CompletionSource} from "@codemirror/autocomplete"
 import {cpp, c} from "@exercism/codemirror-lang-cpp"
 import ist from "ist"
@@ -7,7 +8,13 @@ import ist from "ist"
 function get(doc: string, lang = cpp(), explicit = false) {
   let cur = doc.indexOf("|")
   doc = doc.slice(0, cur) + doc.slice(cur + 1)
-  let state = EditorState.create({doc, selection: {anchor: cur}, extensions: [lang]})
+  let created = EditorState.create({doc, selection: {anchor: cur}, extensions: [lang]})
+  // EditorState.create parses for at most 20ms and leaves the rest of
+  // the parse to the background. On a busy machine the tree would stop
+  // short of the cursor. Finish the parse, and apply an empty
+  // transaction so that syntaxTree(state) returns the full tree.
+  ensureSyntaxTree(created, doc.length, 5000)
+  let state = created.update({}).state
   let sources = state.languageDataAt<CompletionSource>("autocomplete", cur)
   let context = new CompletionContext(state, cur, explicit)
   let labels: string[] = [], from = -1

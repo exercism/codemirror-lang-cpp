@@ -1,7 +1,15 @@
 import {EditorState} from "@codemirror/state"
-import {getIndentation, foldable, syntaxTree} from "@codemirror/language"
+import {getIndentation, foldable, ensureSyntaxTree} from "@codemirror/language"
 import {cpp, c, cppLanguage} from "@exercism/codemirror-lang-cpp"
 import ist from "ist"
+
+// Finish the parse that EditorState.create leaves to the background,
+// so that syntaxTree(state) returns the full tree.
+function stateFor(doc: string, lang = cpp()) {
+  let created = EditorState.create({doc, extensions: [lang]})
+  ensureSyntaxTree(created, doc.length, 5000)
+  return created.update({}).state
+}
 
 function parsesCleanly(doc: string) {
   let bad = -1
@@ -68,13 +76,12 @@ describe("Parsing", () => {
   })
 
   it("indents inside blocks", () => {
-    let state = EditorState.create({doc: "int f() {\nreturn 1;\n}", extensions: [cpp()]})
+    let state = stateFor("int f() {\nreturn 1;\n}")
     ist(getIndentation(state, state.doc.line(2).from), 2)
   })
 
   it("folds function bodies and structs", () => {
-    let state = EditorState.create({doc: cCode, extensions: [c()]})
-    syntaxTree(state)
+    let state = stateFor(cCode, c())
     let structLine = state.doc.line(4)
     ist(foldable(state, structLine.from, structLine.to))
   })
