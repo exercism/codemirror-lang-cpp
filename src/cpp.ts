@@ -2,6 +2,13 @@ import {parser} from "@lezer/cpp"
 import {flatIndent, continuedIndent, delimitedIndent, indentNodeProp,
         foldNodeProp, foldInside,
         LRLanguage, LanguageSupport} from "@codemirror/language"
+import {completeFromList} from "@codemirror/autocomplete"
+import {cppSnippets, cSnippets} from "./snippets"
+import {cKeywords, cppKeywords, cLibrary, cppGlobalTypes, stdNames, cHeaders, cppHeaders} from "./names"
+import {localCompletionSource, generalSource, stdCompletionSource, headerCompletionSource} from "./complete"
+
+export {cppSnippets, cSnippets} from "./snippets"
+export {localCompletionSource} from "./complete"
 
 /// A language provider based on the [Lezer C++
 /// parser](https://code.haverbeke.berlin/lezer/cpp), extended with
@@ -32,7 +39,29 @@ export const cppLanguage = LRLanguage.define({
   }
 })
 
-/// Language support for C++.
+/// Language support for C++. Includes
+/// [snippet](#lang-cpp.cppSnippets), keyword, standard library and
+/// local name completion.
 export function cpp() {
-  return new LanguageSupport(cppLanguage)
+  return new LanguageSupport(cppLanguage, [
+    cppLanguage.data.of({
+      autocomplete: generalSource(completeFromList(cppSnippets.concat(cppKeywords, cppGlobalTypes)))
+    }),
+    cppLanguage.data.of({autocomplete: stdCompletionSource(stdNames)}),
+    cppLanguage.data.of({autocomplete: headerCompletionSource(cppHeaders)}),
+    cppLanguage.data.of({autocomplete: localCompletionSource})
+  ])
+}
+
+/// Language support for C. It uses the C++ parser, which also parses
+/// C, and completes C's keywords, standard library and
+/// [snippets](#lang-cpp.cSnippets) along with local names.
+export function c() {
+  return new LanguageSupport(cppLanguage, [
+    cppLanguage.data.of({
+      autocomplete: generalSource(completeFromList(cSnippets.concat(cKeywords, cLibrary)))
+    }),
+    cppLanguage.data.of({autocomplete: headerCompletionSource(cHeaders)}),
+    cppLanguage.data.of({autocomplete: localCompletionSource})
+  ])
 }
