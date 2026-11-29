@@ -1,11 +1,14 @@
 <!-- NOTE: README.md is generated from src/README.md -->
 
-# @exercism/codemirror-lang-cpp
+# @codemirror/lang-cpp [![NPM version](https://img.shields.io/npm/v/@codemirror/lang-cpp.svg)](https://www.npmjs.org/package/@codemirror/lang-cpp)
 
-This is Exercism's fork of
-[@codemirror/lang-cpp](https://code.haverbeke.berlin/codemirror/lang-cpp).
-It powers the C, C++ and Objective-C editors on [exercism.org](https://exercism.org).
-Our changes live on the `exercism` branch. The `main` branch follows upstream.
+## Exercism's fork
+
+This is Exercism's fork of [@codemirror/lang-cpp](https://code.haverbeke.berlin/codemirror/lang-cpp).
+Exercism uses it in the C, C++ and Objective-C editors on [exercism.org](https://exercism.org).
+It is published on npm as `@exercism/codemirror-lang-cpp`.
+Our changes are on the `exercism` branch, and the `main` branch follows upstream.
+Below this section, the README is upstream's.
 
 The fork adds autocomplete to the upstream package. Use `cpp()` for C++
 and `c()` for C. Both use the same parser, `@exercism/lezer-cpp`, and offer different names.
@@ -50,27 +53,32 @@ sends, `@` literals and blocks to C.
 - It offers the names declared in the file where they are in scope:
   classes, protocols, `NS_ENUM` types and their values, properties and
   their `_name` instance variables, instance variables, C functions and
-  variables, and the parameters of methods, blocks and functions, and
-  `for ... in` loop variables.
+  variables, `for ... in` loop variables, and the parameters of methods,
+  blocks and functions.
 - Inside `#import <...>`, it offers `Foundation/Foundation.h` and the C
   headers.
 
 Completion stays quiet in strings and comments, and after `.`, `->`
 or `::` (apart from `std::`).
 
-To use it, install it from npm:
+### Install
 
 ```
 npm install @exercism/codemirror-lang-cpp
 ```
 
+### Building and testing
+
 To build and test it from a checkout, run `npm install` (which also builds the package), then `npm test`.
 
-The upstream README follows.
+### Contributing
 
-## @codemirror/lang-cpp [![NPM version](https://img.shields.io/npm/v/@codemirror/lang-cpp.svg)](https://www.npmjs.org/package/@codemirror/lang-cpp)
+Contributions to this fork follow the Exercism [Code of Conduct](https://exercism.org/docs/using/legal/code-of-conduct).
+Please read about how to [contribute to Exercism](https://exercism.org/docs/building).
 
-[ [**WEBSITE**](https://codemirror.net/) | [**ISSUES**](https://code.haverbeke.berlin/codemirror/dev/issues) | [**FORUM**](https://discuss.codemirror.net/) | [**CHANGELOG**](https://code.haverbeke.berlin/codemirror/lang-cpp/src/branch/main/CHANGELOG.md) ]
+---
+
+[ [**WEBSITE**](https://codemirror.net/) | [**ISSUES**](https://code.haverbeke.berlin/codemirror/dev/issues) | [**FORUM**](https://discuss.codemirror.net/c/next/) | [**CHANGELOG**](https://code.haverbeke.berlin/codemirror/lang-cpp/src/branch/main/CHANGELOG.md) ]
 
 This package implements C++ language support for the
 [CodeMirror](https://codemirror.net/) code editor.
@@ -87,7 +95,7 @@ we have a [code of
 conduct](http://contributor-covenant.org/version/1/1/0/) that applies
 to communication around the project.
 
-### Usage
+## Usage
 
 ```javascript
 import {EditorView, basicSetup} from "codemirror"
@@ -100,7 +108,7 @@ const view = new EditorView({
 })
 ```
 
-### API Reference
+## API Reference
 
 <dl>
 <dt id="user-content-cpp">
