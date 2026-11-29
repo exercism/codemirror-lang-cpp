@@ -71,7 +71,7 @@ export const cLibrary: readonly Completion[] = [
   ...words(cLibraryConstants, "constant")
 ]
 
-// Members of namespace std that students use most.
+// Members of namespace std that common exercises use most.
 const stdTypes = `
   string string_view wstring vector array deque list forward_list map multimap set
   multiset unordered_map unordered_set unordered_multimap unordered_multiset stack

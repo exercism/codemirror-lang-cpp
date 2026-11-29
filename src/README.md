@@ -8,8 +8,7 @@ It powers the C, C++ and Objective-C editors on [exercism.org](https://exercism.
 Our changes live on the `exercism` branch. The `main` branch follows upstream.
 
 The fork adds autocomplete to the upstream package. Use `cpp()` for C++
-and `c()` for C. Both use the same parser, `@exercism/lezer-cpp`, and differ in
-the names they offer.
+and `c()` for C. Both use the same parser, `@exercism/lezer-cpp`, and offer different names.
 
 - `cpp()` offers C++ keywords, fundamental types and literals, the
   fixed-width integer types, and snippets for `main`, functions, `if`,
