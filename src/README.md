@@ -58,7 +58,13 @@ sends, `@` literals and blocks to C.
 Completion stays quiet in strings and comments, and after `.`, `->`
 or `::` (apart from `std::`).
 
-To build and test it, run `npm install` and then `npm test`.
+To use it, install it from npm:
+
+```
+npm install @exercism/codemirror-lang-cpp
+```
+
+To build and test it from a checkout, run `npm install` and then `npm test`. The install builds the package.
 
 The upstream README follows.
 
