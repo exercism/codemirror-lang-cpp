@@ -1,3 +1,10 @@
+## 1.0.0
+
+This is Exercism's first release of the package, published as
+`@exercism/codemirror-lang-cpp`. It adds completion and snippets through
+`cpp()`, `c()` and the new `objc()`, and uses Exercism's fork of the grammar,
+`@exercism/lezer-cpp`.
+
 ## 6.0.3 (2025-06-19)
 
 ### Bug fixes
