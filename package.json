@@ -1,7 +1,7 @@
 {
-  "name": "@codemirror/lang-cpp",
+  "name": "@exercism/codemirror-lang-cpp",
   "version": "6.0.3",
-  "description": "C++ language support for the CodeMirror code editor",
+  "description": "C, C++ and Objective-C language support for the CodeMirror code editor, with autocompletion",
   "scripts": {
     "test": "cm-runtests",
     "prepare": "cm-buildhelper src/cpp.ts"
@@ -26,14 +26,18 @@
   "sideEffects": false,
   "license": "MIT",
   "dependencies": {
+    "@codemirror/autocomplete": "^6.0.0",
     "@codemirror/language": "^6.0.0",
-    "@lezer/cpp": "^1.0.0"
+    "@codemirror/state": "^6.0.0",
+    "@exercism/lezer-cpp": "file:../lezer-cpp",
+    "@lezer/common": "^1.0.0"
   },
   "devDependencies": {
-    "@codemirror/buildhelper": "^1.0.0"
+    "@codemirror/buildhelper": "^1.0.0",
+    "ist": "^1.1.1"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://code.haverbeke.berlin/codemirror/lang-cpp.git"
+    "url": "git+https://github.com/exercism/lang-cpp.git"
   }
 }
