@@ -2,6 +2,7 @@ import {Completion, CompletionContext, CompletionResult, CompletionSource} from 
 import {syntaxTree} from "@codemirror/language"
 import {SyntaxNode, SyntaxNodeRef, NodeWeakMap, IterMode} from "@lezer/common"
 import {Text} from "@codemirror/state"
+import {onlyAtCursor} from "./typed-word"
 
 // Each name keeps the position where it is declared, so that locals
 // can be offered only after their declaration.
@@ -256,7 +257,7 @@ export const localCompletionSource: CompletionSource = context => {
   for (let pos: SyntaxNode | null = inner; pos; pos = pos.parent) {
     if (isScope(pos)) for (let {option, at} of getScope(context.state.doc, pos)) {
       if (at >= context.pos && OrderedScopes.has(pos.name)) continue
-      if (seen.has(option.label)) continue
+      if (seen.has(option.label) || onlyAtCursor(context, option.label)) continue
       seen.add(option.label)
       options.push(option)
     }
